@@ -83,7 +83,14 @@ The following actions apply to each student on both initial deployment and redep
 
 NFS is used only in Stages 1–3. Stages 4–6 use Kafka and have no NFS component. Deployment and redeployment never modify or clear the provider's S3 buckets in `s3_provider`. Shared infrastructure remains in place. Removal of obsolete student components when changing stages remains undecided.
 
-Kafka authentication and transport settings remain pending confirmation; the description “SASL plain text SHA 256” has not yet been resolved into an exact configuration.
+Kafka uses `SASL_PLAINTEXT` transport with `SCRAM-SHA-256` authentication. Connections use SASL authentication without TLS. Configure the provider producer and sender consumers with these settings and internal bootstrap addresses:
+
+```properties
+security.protocol=SASL_PLAINTEXT
+sasl.mechanism=SCRAM-SHA-256
+```
+
+The broker listener must support the same protocol and mechanism. Credentials and internal bootstrap addresses are deployment-specific; student quota identities must remain distinct as required by the Kafka throughput incident.
 
 Container images, deployment manifests, and NiFi flow templates will be built later and made available locally or through internal repositories. NiFi flow templates and API integration must be compatible with NiFi 1.28.1.
 
